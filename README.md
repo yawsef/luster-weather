@@ -11,3 +11,7 @@ A dark, OLED-inspired mobile-first weather web app built as a single `index.html
 ## Hosting & APK Workflow
 1. Enable **GitHub Pages** on `main` (`/root`) so the app runs over HTTPS (required for GPS in browsers and WebViews).
 2. Wrap the hosted URL or `index.html` using a WebView/APK builder or PWA packager, then sideload the `.apk` to test.
+
+## How to download via .APK 
+- **Use the link for android:** https://median.co/share/dyxlaoy#apk
+- **Ios support will be avaliable soon.**
