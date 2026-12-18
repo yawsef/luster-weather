@@ -15,3 +15,5 @@ A dark, OLED-inspired mobile-first weather web app built as a single `index.html
 ## How to download via .APK 
 - **Use the link for android:** https://median.co/share/dyxlaoy#apk
 - **Ios support will be avaliable soon.**
+
+WE HAVE AN ISSUE WITH THE GPS SYSTEM. WE ARE WORKING ON A FIX, FOR NOW USE THE "SEARCH" TO PICK YOUR CITY.
