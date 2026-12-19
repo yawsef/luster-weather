@@ -39,6 +39,20 @@
       </div>
     </header>
 
+    <section class="search-bar-wrap" aria-label="Search for a city">
+      <div class="search-bar">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="inline-search-input"
+          type="search"
+          placeholder="Search cities (e.g. Beirut, Tokyo, London)…"
+          autocomplete="off"
+        />
+        <button id="inline-search-clear" class="search-clear" type="button" aria-label="Clear search" hidden>✕</button>
+      </div>
+      <ul id="inline-search-results" class="inline-results" hidden></ul>
+    </section>
+
     <main id="app-main" class="content" aria-live="polite">
       <section class="hero">
         <div class="condition-pill">
@@ -77,7 +91,7 @@
     </footer>
   </div>
 
-  <!-- Search Modal -->
+  <!-- Search Modal (triggered by top location pill) -->
   <dialog id="search-modal" class="sheet" aria-label="Search city">
     <div class="sheet-head">
       <input id="search-input" type="search" placeholder="Search any city…" autocomplete="off" />
@@ -122,4 +136,3 @@
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
-
