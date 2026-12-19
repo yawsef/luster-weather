@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#070a10" />
+  <meta name="theme-color" content="#05080f" />
   <title>LUSTER Weather</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <canvas id="weather-canvas" aria-hidden="true"></canvas>
-  <div class="ambient-glow" aria-hidden="true"></div>
+  <div id="ambient-glow" class="ambient-glow" aria-hidden="true"></div>
 
   <!-- 4-second splash screen -->
   <div id="splash-screen" class="splash" role="status" aria-live="polite">
     <div class="splash-card">
-      <div class="splash-mark">L</div>
+      <div class="splash-mark" aria-hidden="true">L</div>
       <h1 class="splash-title">LUSTER Weather</h1>
       <p id="splash-status" class="splash-status">Calibrating atmosphere…</p>
       <div class="splash-track"><div id="splash-bar" class="splash-bar"></div></div>
@@ -28,34 +28,42 @@
   <div class="app-shell">
     <header class="topbar">
       <button id="open-search" class="location-pill" type="button" aria-label="Search city">
+        <span class="pin-dot" aria-hidden="true"></span>
         <span id="city-name">Cupertino</span>
         <span id="region-name" class="muted">CA</span>
+        <span class="chev" aria-hidden="true">▾</span>
       </button>
       <div class="topbar-actions">
-        <button id="gps-btn" class="icon-btn" type="button" aria-label="Use current GPS location">GPS</button>
+        <button id="gps-btn" class="icon-btn" type="button" aria-label="Use current GPS location" title="Detect GPS">◎</button>
         <button id="unit-toggle" class="icon-btn mono" type="button" aria-label="Toggle Celsius and Fahrenheit">°C</button>
       </div>
     </header>
 
     <main id="app-main" class="content" aria-live="polite">
       <section class="hero">
-        <p id="condition-text" class="condition">Loading…</p>
+        <div class="condition-pill">
+          <span id="condition-icon" aria-hidden="true">☁</span>
+          <span id="condition-text">Loading…</span>
+        </div>
         <div id="temp-hero" class="temp-hero mono">--°</div>
-        <p id="hi-lo" class="muted mono">H: --° · L: --°</p>
+        <p id="hi-lo" class="hi-lo muted mono">H: --° · L: --°</p>
         <p id="status-banner" class="banner" hidden></p>
       </section>
 
       <section class="card">
         <div class="card-head">
-          <h2>24-Hour Curve</h2>
-          <span id="sync-label" class="muted mono">Syncing</span>
+          <h2>24-Hour Trend</h2>
+          <span id="sync-label" class="sync-pill mono">Syncing</span>
         </div>
         <div id="hourly-chart" class="chart-wrap"></div>
         <div id="hourly-strip" class="hourly-strip"></div>
       </section>
 
       <section class="card">
-        <div class="card-head"><h2>7-Day Forecast</h2></div>
+        <div class="card-head">
+          <h2>7-Day Forecast</h2>
+          <span class="muted" style="font-size:0.78rem;">Range</span>
+        </div>
         <div id="daily-list" class="daily-list"></div>
       </section>
 
@@ -64,6 +72,7 @@
 
     <footer class="footer">
       <button id="replay-splash" class="link-btn" type="button">Replay Intro</button>
+      <span class="footer-dot" aria-hidden="true">·</span>
       <button id="open-terms" class="link-btn" type="button">Terms & Conditions</button>
     </footer>
   </div>
@@ -71,24 +80,46 @@
   <!-- Search Modal -->
   <dialog id="search-modal" class="sheet" aria-label="Search city">
     <div class="sheet-head">
-      <input id="search-input" type="search" placeholder="Search city…" autocomplete="off" />
-      <button id="close-search" class="icon-btn" type="button">✕</button>
+      <input id="search-input" type="search" placeholder="Search any city…" autocomplete="off" />
+      <button id="close-search" class="icon-btn" type="button" aria-label="Close search">✕</button>
     </div>
     <ul id="search-results" class="results"></ul>
   </dialog>
 
-  <!-- Terms Modal -->
-  <dialog id="terms-modal" class="sheet" aria-label="Terms and Conditions">
+  <!-- Full Terms & Conditions Modal -->
+  <dialog id="terms-modal" class="sheet terms-sheet" aria-label="Terms and Conditions">
     <div class="sheet-head">
-      <h2>Terms & Conditions</h2>
-      <button id="close-terms" class="icon-btn" type="button">✕</button>
+      <div>
+        <h2>Terms & Conditions</h2>
+        <p class="muted" style="margin:2px 0 0;font-size:0.78rem;">Last updated: December 2026 · LUSTER Weather</p>
+      </div>
+      <button id="close-terms" class="icon-btn" type="button" aria-label="Close terms">✕</button>
     </div>
     <div class="terms-body">
-      <p><strong>LUSTER Weather</strong> uses Open-Meteo for forecasts and optional browser/WebView geolocation to detect your city, falling back to Cupertino, CA when unavailable.</p>
-      <p>Forecasts are informational only and should not be used for life-safety or aviation decisions.</p>
+      <h3>1. Acceptance of Terms</h3>
+      <p>By accessing or using LUSTER Weather (whether via web browser, GitHub Pages, or an Android APK package), you agree to these Terms & Conditions. If you do not agree, please discontinue use of the application.</p>
+
+      <h3>2. Weather Data & Accuracy Disclaimer</h3>
+      <p>All forecasts, hourly curves, atmospheric metrics, and conditions are provided via third-party APIs (including Open-Meteo) on an "as-is" and "as-available" basis. While LUSTER Weather aims to display timely data, forecasts are estimates and may differ from local sensor readings or official meteorological advisories. Do not rely on this application for life-safety, emergency, maritime, or aviation decisions.</p>
+
+      <h3>3. Location Services & Privacy</h3>
+      <p>LUSTER Weather requests optional geolocation permission solely to fetch weather data for your current coordinates and display your city name via reverse geocoding. If you deny permission or your device lacks GPS access, the app defaults to Cupertino, CA. Your location coordinates are not stored on any proprietary LUSTER Weather server or sold to third parties.</p>
+
+      <h3>4. Local Storage & Caching</h3>
+      <p>To improve load speed and support flaky or offline connections, the application stores your preferred temperature unit (°C / °F), last selected location, and a temporary forecast cache directly in your device's local browser storage (<code>localStorage</code>). You can clear this at any time through your browser or Android app settings.</p>
+
+      <h3>5. Third-Party Services</h3>
+      <p>The application relies on external providers, including Open-Meteo (weather & geocoding), OpenStreetMap / Nominatim (reverse geocoding), and Google Fonts (typography). Use of LUSTER Weather is subject to the availability and respective terms of these services.</p>
+
+      <h3>6. Limitation of Liability</h3>
+      <p>To the maximum extent permitted by applicable law, the creator(s) of LUSTER Weather shall not be liable for any direct, indirect, incidental, or consequential damages resulting from your use of the app, inaccurate weather readings, service interruptions, or delayed updates.</p>
+
+      <h3>7. Changes to These Terms</h3>
+      <p>These Terms & Conditions may be updated periodically as new features or APK builds are released. Continued use of LUSTER Weather after updates are posted constitutes acceptance of the revised terms.</p>
     </div>
   </dialog>
 
   <script type="module" src="js/main.js"></script>
 </body>
 </html>
+
