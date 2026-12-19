@@ -84,10 +84,14 @@ document.getElementById("replay-splash").addEventListener("click", () => {
   setTimeout(() => document.getElementById("splash-screen").classList.add("is-hiding"), MIN_SPLASH_MS);
 });
 
+// Modal search (triggered by top location pill)
 const searchModal = document.getElementById("search-modal");
 const searchInput = document.getElementById("search-input");
 const searchResults = document.getElementById("search-results");
-document.getElementById("open-search").addEventListener("click", () => { searchModal.showModal(); searchInput.focus(); });
+document.getElementById("open-search").addEventListener("click", () => {
+  searchModal.showModal();
+  searchInput.focus();
+});
 document.getElementById("close-search").addEventListener("click", () => searchModal.close());
 
 let debounceId = 0;
@@ -97,17 +101,96 @@ searchInput.addEventListener("input", () => {
   if (q.length < 2) return (searchResults.innerHTML = "");
   debounceId = setTimeout(async () => {
     const hits = await searchCities(q).catch(() => []);
-    searchResults.innerHTML = hits.map((h, i) => `<li><button type="button" data-i="${i}">${h.name}, ${h.admin1 ?? h.country ?? ""}</button></li>`).join("");
+    searchResults.innerHTML = hits
+      .map((h, i) => `<li><button type="button" data-i="${i}">${h.name}, ${h.admin1 ?? h.country ?? ""}</button></li>`)
+      .join("");
     searchResults.querySelectorAll("button").forEach((btn) => {
       btn.addEventListener("click", () => {
         const hit = hits[Number(btn.dataset.i)];
-        state.location = { name: hit.name, region: hit.admin1 ?? hit.country ?? "", lat: hit.latitude, lon: hit.longitude };
+        state.location = {
+          name: hit.name,
+          region: hit.admin1 ?? hit.country ?? "",
+          lat: hit.latitude,
+          lon: hit.longitude,
+        };
         saveState(state);
         searchModal.close();
         syncWeather({ useCache: false });
       });
     });
   }, 250);
+});
+
+// Separate inline city search bar
+const inlineInput = document.getElementById("inline-search-input");
+const inlineResults = document.getElementById("inline-search-results");
+const inlineClear = document.getElementById("inline-search-clear");
+
+let inlineDebounce = 0;
+
+function closeInlineResults() {
+  if (!inlineResults) return;
+  inlineResults.hidden = true;
+  inlineResults.innerHTML = "";
+}
+
+inlineInput?.addEventListener("input", () => {
+  clearTimeout(inlineDebounce);
+  const q = inlineInput.value.trim();
+  inlineClear.hidden = q.length === 0;
+  if (q.length < 2) {
+    closeInlineResults();
+    return;
+  }
+
+  inlineDebounce = setTimeout(async () => {
+    const hits = await searchCities(q).catch(() => []);
+    if (!hits.length) {
+      inlineResults.innerHTML = `<li class="muted" style="padding:10px 12px;font-size:0.86rem;">No cities found</li>`;
+      inlineResults.hidden = false;
+      return;
+    }
+    inlineResults.innerHTML = hits
+      .map(
+        (h, i) => `
+        <li>
+          <button type="button" data-i="${i}">
+            <span>${h.name}</span>
+            <span class="muted" style="font-size:0.8rem;">${h.admin1 ?? h.country ?? ""}</span>
+          </button>
+        </li>`
+      )
+      .join("");
+    inlineResults.hidden = false;
+
+    inlineResults.querySelectorAll("button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hit = hits[Number(btn.dataset.i)];
+        state.location = {
+          name: hit.name,
+          region: hit.admin1 ?? hit.country ?? "",
+          lat: hit.latitude,
+          lon: hit.longitude,
+        };
+        saveState(state);
+        inlineInput.value = "";
+        inlineClear.hidden = true;
+        closeInlineResults();
+        syncWeather({ useCache: false });
+      });
+    });
+  }, 250);
+});
+
+inlineClear?.addEventListener("click", () => {
+  inlineInput.value = "";
+  inlineClear.hidden = true;
+  closeInlineResults();
+  inlineInput.focus();
+});
+
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".search-bar-wrap")) closeInlineResults();
 });
 
 const termsModal = document.getElementById("terms-modal");
